@@ -31,6 +31,7 @@ class Gui():
         fullscreen: bool = False,
         width:  int = 1920,
         height: int = 1080,
+        keybinds = {},
         text_size: int = 2,
         font: str = None) -> None:
         self.text_size = text_size # this is a global multiplier for text size
@@ -135,6 +136,21 @@ class Gui():
         
         self.font_size = 64 * 50
         self.font = load_font(font, self.font_size)
+
+        self.keybinds = {
+            (0, glfw.KEY_ESCAPE): lambda: glfw.set_window_should_close(self.window, glfw.TRUE),
+            (0, glfw.KEY_F11): self.toggle_fullscreen,
+            **keybinds
+        }
+
+    def toggle_fullscreen(self):
+        if self.fullscreen:
+            glfw.set_window_monitor(self.window, None, 0, 0, self.window_width//2, self.window_height//2, 0)
+        else:
+            monitor = glfw.get_primary_monitor()
+            mode = glfw.get_video_mode(monitor)
+            glfw.set_window_monitor(self.window, monitor, 0, 0, *mode.size, mode.refresh_rate)
+        self.fullscreen = not self.fullscreen
     
     def mouse_position_callback(self, window, x_pos, y_pos) -> None:
         self.mouse_x = 2*x_pos/self.width - 1
@@ -172,17 +188,10 @@ class Gui():
         self.window_aspect_ratio = width/height
 
     def key_press_event_callback(self, window, key, scancode, action, mods) -> None:
-
-        if key == glfw.KEY_ESCAPE and action == glfw.PRESS:
-            glfw.set_window_should_close(window, glfw.TRUE)
-        if key == glfw.KEY_F11 and action == glfw.PRESS:
-            if self.fullscreen:
-                glfw.set_window_monitor(window, None, 0, 0, self.window_width//2, self.window_height//2, 0)
-            else:
-                monitor = glfw.get_primary_monitor()
-                mode = glfw.get_video_mode(monitor)
-                glfw.set_window_monitor(window, monitor, 0, 0, *mode.size, mode.refresh_rate)
-            self.fullscreen = not self.fullscreen
+        for (m,k),callback in self.keybinds.items():
+            if m == mods and k == key and action == glfw.PRESS:
+                callback()
+                break
 
     def use_program(self, program):
         if self.current_program != program:

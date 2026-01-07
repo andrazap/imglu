@@ -1,5 +1,6 @@
 from imglu.gui_immediate import Gui
 from imglu.gui_helper import rasterize_svg
+import glfw
 
 # Global items will get rerun on save
 # icon = rasterize_svg(path = "./icon.svg", width = 256, height = 256)
@@ -17,6 +18,7 @@ def setup():
         fullscreen = False,
         width = 960,
         height = 690,
+        keybinds={(0,glfw.KEY_F11): lambda: ()},
         font="./Metropolis-SemiBold.otf")
     return gui, State()
 
