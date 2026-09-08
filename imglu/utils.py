@@ -8,7 +8,7 @@ import cairosvg
 import io
 from PIL import Image
 
-def rasterize_svg(*, path: str, width: int, height: int):
+def load_svg(*, path: str, width: int, height: int):
     return np.array(Image.open(io.BytesIO(cairosvg.svg2png(url = path, output_width = width, output_height = height))))[:,:,3].astype(np.uint8)
 
 def load_font(path, size = 64*50, dpi = 72):

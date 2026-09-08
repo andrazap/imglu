@@ -1,9 +1,9 @@
-from imglu.gui_immediate import Gui
-from imglu.gui_helper import rasterize_svg
+from imglu import Gui
+from imglu.utils import load_svg
 import glfw
 
 # Global items will get rerun on save
-# icon = rasterize_svg(path = "./icon.svg", width = 256, height = 256)
+# icon = load_svg(path = "./icon.svg", width = 256, height = 256)
 class Color():
     RED = [226.0/255, 61.0/255, 40.0/255.0, 0.75]
 

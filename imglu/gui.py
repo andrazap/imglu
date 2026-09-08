@@ -8,8 +8,8 @@ import numpy as np
 import time
 from functools import cache
 
-from imglu.gui_shaders import *
-from imglu.gui_helper import load_font
+from .shaders import *
+from .utils import load_font
 
 class Shaders():
     def setup(self, shader):

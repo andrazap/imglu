@@ -1,3 +1,19 @@
+[project]
+name = "imglu"
+version = "1.0.0"
+description = "Immediate mode OpenGL gui library for python."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "cairosvg>=2.9.1",
+    "freetype-py>=2.5.1",
+    "glfw>=2.10.2",
+    "numpy>=2.5.3",
+    "opencv-python>=5.0.0.93",
+    "pyopengl>=3.1.10",
+    "pyopengl-accelerate>=3.1.10",
+]
+
 [build-system]
 requires = [
     "setuptools",
