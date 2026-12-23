@@ -1,9 +1,10 @@
-import os
-import importlib
-import traceback
-import time
 import argparse
 import cProfile
+import importlib
+import os
+import traceback
+
+import accesskit
 
 parser = argparse.ArgumentParser(
     prog='imglu',
@@ -19,9 +20,15 @@ gui, *rest = ui.setup()
 last_modified = os.path.getmtime(path)
 error = False
 
+adapter = accesskit.unix.Adapter(gui.accessibility, gui.a11y_action, lambda: None)
+
+last_a11y = 0
+
 while not gui.should_window_close():
     gui.poll_events()
     gui.clear_screen()
+
+    a11y = gui.accessibility(last_a11y % 100 == 0)
 
     if not error:
         try:
@@ -34,6 +41,12 @@ while not gui.should_window_close():
         except Exception:
             print(traceback.format_exc())
             error = True
+
+    if last_a11y % 100 == 0:
+        adapter.update_if_active(lambda: a11y)
+    else:
+        adapter.update_if_active(lambda: accesskit.TreeUpdate(gui.a11y_focus))
+    last_a11y += 1
     
     current_modified = os.path.getmtime(path)
     if current_modified != last_modified:

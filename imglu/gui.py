@@ -1,15 +1,18 @@
 import OpenGL
-OpenGL.ERROR_CHECKING = False
-from OpenGL.GL import *
-from contextlib import contextmanager
 
+OpenGL.ERROR_CHECKING = False
+import time
+from contextlib import contextmanager
+from functools import cache
+
+import accesskit
 import glfw
 import numpy as np
-import time
-from functools import cache
+from OpenGL.GL import *
 
 from .shaders import *
 from .utils import load_font
+
 
 class Shaders():
     def setup(self, shader):
@@ -76,7 +79,8 @@ class Gui():
         self.width  = width  if width  <= 3840 else 3840
         self.height = height if height <= 2160 else 2160
 
-        self.window = glfw.create_window(width, height, title, glfw.get_primary_monitor() if self.fullscreen else None, None)
+        self.title = title
+        self.window = glfw.create_window(width, height, self.title, glfw.get_primary_monitor() if self.fullscreen else None, None)
         self.window_aspect_ratio = self.width/self.height
 
         glfw.make_context_current(self.window)
@@ -92,6 +96,11 @@ class Gui():
         self.textinput_active = None
         self.textinput = {}
         glfw.set_char_callback(self.window, self.char_code_event_callback)
+
+        self.a11y = None
+        self.a11y_focus = 0
+        self.a11y_parent = None
+        self.a11y_mapping = {}
      
         glfw.swap_interval(1)
 
@@ -290,6 +299,22 @@ class Gui():
                     glTexImage2D(GL_TEXTURE_2D, 0, flag, data.shape[1], data.shape[0], 0, flag, GL_UNSIGNED_BYTE, data)
                 glGenerateTextureMipmap(tex)
             return shader, tex, data
+
+    def a11y_action(self, request):
+        print("Accessibility action:", request)
+
+    def accessibility(self, first = True):
+        if not first:
+            self.a11y_parent = None
+            return None
+        node = accesskit.Node(accesskit.Role.WINDOW)
+        node.set_label(self.title)
+        self.a11y_parent = node
+        self.a11y_focus = 0
+        self.a11y = accesskit.TreeUpdate(self.a11y_focus)
+        self.a11y.tree = accesskit.Tree(0)
+        self.a11y.nodes.append((0, node))
+        return self.a11y
 
     @contextmanager
     def Container(self, position=[0,0], scale=[1,1], color=[0,0,0,0], depth=0, alpha=1.0):
@@ -510,6 +535,20 @@ class Gui():
             glDeleteTextures(1, texture)
 
     def TextInput(self, key, position=[0,0], scale=[1,1]):
+        if self.a11y_parent:
+            transform = self.derive_transform(self.transform, position, scale)
+            if key not in self.a11y_mapping:
+                self.a11y_mapping[key] = len(self.a11y_mapping)
+            id = self.a11y_mapping[key]
+            node = accesskit.Node(accesskit.Role.TEXT_INPUT)
+            node.set_label("Text Input")
+            x = transform[2,0]*self.width
+            y = transform[1,0]*self.height
+            node.set_bounds(accesskit.Rect(x, y, x + transform[0,0]*self.width, y + transform[1,1]*self.height))
+            node.add_action(accesskit.Action.FOCUS)
+            self.a11y_parent.push_child(id)
+            self.a11y.nodes.append((id, node))
+
         if key not in self.textinput:
             self.textinput[key] = ""
 
