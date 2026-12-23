@@ -44,8 +44,6 @@ while not gui.should_window_close():
 
     if last_a11y % 100 == 0:
         adapter.update_if_active(lambda: a11y)
-    else:
-        adapter.update_if_active(lambda: accesskit.TreeUpdate(gui.a11y_focus))
     last_a11y += 1
     
     current_modified = os.path.getmtime(path)

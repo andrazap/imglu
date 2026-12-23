@@ -100,7 +100,7 @@ class Gui():
         self.a11y = None
         self.a11y_focus = 0
         self.a11y_parent = None
-        self.a11y_mapping = {}
+        self.a11y_mapping = { "__ROOT": 0 }
      
         glfw.swap_interval(1)
 
@@ -310,7 +310,6 @@ class Gui():
         node = accesskit.Node(accesskit.Role.WINDOW)
         node.set_label(self.title)
         self.a11y_parent = node
-        self.a11y_focus = 0
         self.a11y = accesskit.TreeUpdate(self.a11y_focus)
         self.a11y.tree = accesskit.Tree(0)
         self.a11y.nodes.append((0, node))
@@ -535,12 +534,17 @@ class Gui():
             glDeleteTextures(1, texture)
 
     def TextInput(self, key, position=[0,0], scale=[1,1]):
+        if key not in self.textinput:
+            self.textinput[key] = ""
+        value = self.textinput[key]
+
         if self.a11y_parent:
             transform = self.derive_transform(self.transform, position, scale)
             if key not in self.a11y_mapping:
                 self.a11y_mapping[key] = len(self.a11y_mapping)
             id = self.a11y_mapping[key]
             node = accesskit.Node(accesskit.Role.TEXT_INPUT)
+            node.set_value(value)
             node.set_label("Text Input")
             x = transform[2,0]*self.width
             y = transform[1,0]*self.height
@@ -549,16 +553,14 @@ class Gui():
             self.a11y_parent.push_child(id)
             self.a11y.nodes.append((id, node))
 
-        if key not in self.textinput:
-            self.textinput[key] = ""
-
         start, current, end, consume = self.PointerInput(phase='early', time_limit=0.5, position=position, scale=scale)
         if start is not None and all(0 <= x <= 1 for x in [*start, *current]) and np.sum(np.abs(np.array(start) - current)) < 0.25:
             consume()
             if end is not None:
                 self.textinput_active = key
+                self.a11y_focus = self.a11y_mapping[key]
         
-        return self.textinput[key]
+        return value
 
     def PointerInput(self, position=[0,0], scale=[1,1], phase='normal', time_limit=None):
 
