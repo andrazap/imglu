@@ -88,6 +88,10 @@ class Gui():
         glfw.set_framebuffer_size_callback(self.window, self.resize_event_callback)
 
         glfw.set_key_callback(self.window, self.key_press_event_callback)
+
+        self.textinput_active = None
+        self.textinput = {}
+        glfw.set_char_callback(self.window, self.char_code_event_callback)
      
         glfw.swap_interval(1)
 
@@ -188,10 +192,17 @@ class Gui():
         self.window_aspect_ratio = width/height
 
     def key_press_event_callback(self, window, key, scancode, action, mods) -> None:
+        if key == glfw.KEY_BACKSPACE and action in (glfw.PRESS, glfw.REPEAT) and self.textinput_active in self.textinput:
+            self.textinput[self.textinput_active] = self.textinput[self.textinput_active][:-1]
+
         for (m,k),callback in self.keybinds.items():
             if m == mods and k == key and action == glfw.PRESS:
                 callback()
                 break
+
+    def char_code_event_callback(self, window, char) -> None:
+        if self.textinput_active in self.textinput:
+            self.textinput[self.textinput_active] += bytes([char]).decode("utf-8")
 
     def use_program(self, program):
         if self.current_program != program:
@@ -303,7 +314,7 @@ class Gui():
         font = self.font
         space = int(np.ceil((font['size'] >> 6)*0.20))
 
-        init_offset = font[content[0]]['bearing'][0]
+        init_offset = font[content[0]]['bearing'][0] if content else 0
         x = -min(init_offset,0)
 
         chars = []
@@ -497,6 +508,18 @@ class Gui():
         self.draw()
         if cleanup:
             glDeleteTextures(1, texture)
+
+    def TextInput(self, key, position=[0,0], scale=[1,1]):
+        if key not in self.textinput:
+            self.textinput[key] = ""
+
+        start, current, end, consume = self.PointerInput(phase='early', time_limit=0.5, position=position, scale=scale)
+        if start is not None and all(0 <= x <= 1 for x in [*start, *current]) and np.sum(np.abs(np.array(start) - current)) < 0.25:
+            consume()
+            if end is not None:
+                self.textinput_active = key
+        
+        return self.textinput[key]
 
     def PointerInput(self, position=[0,0], scale=[1,1], phase='normal', time_limit=None):
 

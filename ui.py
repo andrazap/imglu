@@ -37,7 +37,11 @@ def draw(gui: Gui, state):
             held, state.sliderVal = gui.Slider(state.sliderVal, upper=1000, **g(0,(0,2)))
             gui.Button(background=[1,1,0,1], **g(1,0)) and print('2')
             state.toggle = gui.Toggle(state.toggle, **g(1,1))
-            
+
+        with gui.Container(position=[0.5,0], scale=[0.5,0.25], color=[0,0,0,0.1]):
+            value = gui.TextInput("my-input")
+            gui.Text(value or "Write text here", color=[0,0,0,1 if value else 0.4])
+
         gui.Text('Wow gee', scale=[0.25,0.25])
         if gui.Button('Close drawer' if state.drawer > 0.5 else 'Open drawer', position=[0, 0.75], scale=[0.25,0.25], color=[0,0,1,1]):
             state.drawer = 0.49 if state.drawer > 0.5 else 0.51

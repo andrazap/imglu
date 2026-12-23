@@ -99,7 +99,8 @@ class TextShader(ShaderProgram):
 
             void main()
             {
-                fragColor = vec4(vec3(color), texture(text, texCoordOut).r);
+                fragColor = color;
+                fragColor[3] *= texture(text, texCoordOut).r;
             }
         """
 
